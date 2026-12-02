@@ -20,7 +20,7 @@ import time
 from central_reservoir.models import i3d
 from read_videos import VideoIterator, preprocessing_raw, preprocessing_raw_new,\
         postprocessing_predicted_labels, _mkdir
-from tqdm import tqdm
+# from tqdm import tqdm
 import dask.dataframe as dd
 
 FLAGS = flags.FLAGS
@@ -56,7 +56,7 @@ BEHAVIOR_INDICES = {
     7:"walk",
     8:"eathand"}
 
-def run_i3d(model_folder_name = "/cifs/data/tserre/CLPS_Serre_Lab/projects/prj_nih/prj_andrew_holmes/inference/i3d_full_processed_nih/", 
+def run_i3d(model_folder_name = "models", 
             step = 24600,
             video_name = None,
             how_many_per_folder = 1,
@@ -126,6 +126,7 @@ def run_i3d(model_folder_name = "/cifs/data/tserre/CLPS_Serre_Lab/projects/prj_n
                     first_how_many=first_how_many)()
             print ('Time elapsed init: %f'%(time.time() - start_outer_loop))
             chunk_count = 0
+            counter = 0
             time_read = []
             time_batch = []
             #pbar = tqdm(total=108000)
@@ -133,7 +134,10 @@ def run_i3d(model_folder_name = "/cifs/data/tserre/CLPS_Serre_Lab/projects/prj_n
                 try: 
                     start = time.time()
                     chunk_array, video_name, frame_idx = next(video_iterator)
-                    
+                    counter += 1
+
+                    with open('input_chunk_{}_v1.npy'.format(counter), 'wb') as f:
+                        np.save(f, chunk_array)
                     time_read.append(time.time() - start)
                     #print ('Time elapsed batch read: %f %f'%(time_read[-1], np.mean(time_read)))
                     # If reach the next video, write the result
@@ -148,7 +152,8 @@ def run_i3d(model_folder_name = "/cifs/data/tserre/CLPS_Serre_Lab/projects/prj_n
                         # The way of naming the csv files is related to 
                         # the name matching algorithm in BABAS
                         vid_path_elem = video_folder.split('/')
-                        with open(os.path.join(base_result_dir, exp_name, pre_name.rstrip(".mp4") + ".p"), 'wb') as f:
+                        pickle_file = os.path.join(base_result_dir, exp_name, pre_name.rstrip(".mp4") + ".p")
+                        with open(pickle_file, 'wb') as f:
                             pickle.dump(all_preds, f)
 
                         # Refresh the loop dependent variable
@@ -182,6 +187,8 @@ def run_i3d(model_folder_name = "/cifs/data/tserre/CLPS_Serre_Lab/projects/prj_n
                     break
     #pbar.close()
     print('Finished whole thing in: ', time.time()-global_time)
+
+    return pickle_file
 
 def main(unused_argv):
 

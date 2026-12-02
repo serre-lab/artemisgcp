@@ -40,6 +40,7 @@ class VideoIterator:
                 raise
                 continue
 
+
             ret = True
             chunk_list = []
             batch_list = []
@@ -76,10 +77,10 @@ class VideoIterator:
             cap.close()
 
         # Yield dummy path at last in order to finish the last recording operation
-        #yield (np.random.normal(size=[self.batch_size, self.chunk_length, 480, 640, 3]),
-        #        "dummy_name", [0, ] * self.batch_size)
-        yield (np.random.normal(size=[self.batch_size, self.chunk_length, 192, 256, ]),
-                "dummy_name", [0, ] * self.batch_size)
+        yield (np.random.normal(size=[self.batch_size, self.chunk_length, 480, 640, 3]),
+               "dummy_name", [0, ] * self.batch_size)
+        # yield (np.random.normal(size=[self.batch_size, self.chunk_length, 192, 256, ]),
+        #         "dummy_name", [0, ] * self.batch_size)
 
 # By RohitSaha
 def preprocess_for_eval(volume,
